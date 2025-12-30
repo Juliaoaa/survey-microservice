@@ -1,0 +1,68 @@
+2025-12-30 20:51:14,481 [INFO] Pika version 1.3.2 connecting to ('::1', 5672, 0, 0)
+2025-12-30 20:51:14,482 [INFO] Socket connected: <socket.socket fd=1080, family=23, type=1, proto=6, laddr=('::1', 49753, 0, 0), raddr=('::1', 5672, 0, 0)>
+2025-12-30 20:51:14,483 [INFO] Streaming transport linked up: (<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x0000023A42D838C0>, _StreamingProtocolShim: <SelectConnection PROTOCOL transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x0000023A42D838C0> params=<ConnectionParameters host=localhost port=5672 virtual_host=/ ssl=False>>).
+2025-12-30 20:51:14,496 [INFO] AMQPConnector - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x0000023A42D838C0> params=<ConnectionParameters host=localhost port=5672 virtual_host=/ ssl=False>>
+2025-12-30 20:51:14,497 [INFO] AMQPConnectionWorkflow - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x0000023A42D838C0> params=<ConnectionParameters host=localhost port=5672 virtual_host=/ ssl=False>>
+2025-12-30 20:51:14,498 [INFO] Connection workflow succeeded: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x0000023A42D838C0> params=<ConnectionParameters host=localhost port=5672 virtual_host=/ ssl=False>>
+2025-12-30 20:51:14,498 [INFO] Created channel=1
+2025-12-30 20:51:25,054 [INFO] 🎉 Получено: VoteCreated
+2025-12-30 20:51:25,072 [INFO]    👤 1@1.com
+2025-12-30 20:51:25,074 [INFO]    📊 'да' (вопрос: 'Любишь уточек?')
+2025-12-30 20:51:25,074 [INFO]    🎯 Опрос: 'Уточки '
+2025-12-30 20:51:25,102 [INFO]    ✅ Счетчик: 1
+2025-12-30 20:52:04,563 [INFO] 🎉 Получено: VoteCreated
+2025-12-30 20:52:04,567 [INFO]    👤 1@1.com
+2025-12-30 20:52:04,568 [INFO]    📊 'возможно частичный прием' (вопрос: 'прием?')
+2025-12-30 20:52:04,569 [INFO]    🎯 Опрос: 'тестовый '
+2025-12-30 20:52:04,580 [INFO]    ✅ Счетчик: 1
+2025-12-30 20:58:27,069 [INFO] 🎉 Получено: VoteCreated
+2025-12-30 20:58:27,072 [INFO]    👤 1@1.com
+2025-12-30 20:58:27,073 [INFO]    📊 'у' (вопрос: 'у')
+2025-12-30 20:58:27,073 [INFO]    🎯 Опрос: 'кк'
+2025-12-30 20:58:27,079 [INFO]    ✅ Счетчик: 1
+2025-12-30 23:18:45,477 [INFO] Pika version 1.3.2 connecting to ('::1', 5672, 0, 0)
+2025-12-30 23:18:45,479 [INFO] Socket connected: <socket.socket fd=1100, family=23, type=1, proto=6, laddr=('::1', 61138, 0, 0), raddr=('::1', 5672, 0, 0)>
+2025-12-30 23:18:45,480 [INFO] Streaming transport linked up: (<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x00000255E0C23680>, _StreamingProtocolShim: <SelectConnection PROTOCOL transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x00000255E0C23680> params=<ConnectionParameters host=localhost port=5672 virtual_host=/ ssl=False>>).
+2025-12-30 23:18:45,497 [INFO] AMQPConnector - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x00000255E0C23680> params=<ConnectionParameters host=localhost port=5672 virtual_host=/ ssl=False>>
+2025-12-30 23:18:45,498 [INFO] AMQPConnectionWorkflow - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x00000255E0C23680> params=<ConnectionParameters host=localhost port=5672 virtual_host=/ ssl=False>>
+2025-12-30 23:18:45,498 [INFO] Connection workflow succeeded: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x00000255E0C23680> params=<ConnectionParameters host=localhost port=5672 virtual_host=/ ssl=False>>
+2025-12-30 23:18:45,499 [INFO] Created channel=1
+2025-12-30 23:19:04,782 [INFO] 🎉 Получено: UserCreated
+2025-12-30 23:20:15,321 [INFO] 🎉 Получено: VoteCreated
+2025-12-30 23:20:15,329 [INFO]    👤 4@4.com
+2025-12-30 23:20:15,329 [INFO]    📊 '1' (вопрос: 'Вопрос 1')
+2025-12-30 23:20:15,329 [INFO]    🎯 Опрос: 'Тестовый опрос'
+2025-12-30 23:20:15,375 [INFO]    ✅ Счетчик: 1
+2025-12-30 23:20:50,468 [INFO] 🎉 Получено: VoteCreated
+2025-12-30 23:20:50,471 [INFO]    👤 2@2.com
+2025-12-30 23:20:50,472 [INFO]    📊 '2' (вопрос: 'Вопрос 1')
+2025-12-30 23:20:50,472 [INFO]    🎯 Опрос: 'Тестовый опрос'
+2025-12-30 23:20:50,482 [INFO]    ✅ Счетчик: 1
+2025-12-30 23:33:10,646 [INFO] Pika version 1.3.2 connecting to ('::1', 5672, 0, 0)
+2025-12-30 23:33:10,649 [INFO] Socket connected: <socket.socket fd=1080, family=23, type=1, proto=6, laddr=('::1', 56949, 0, 0), raddr=('::1', 5672, 0, 0)>
+2025-12-30 23:33:10,650 [INFO] Streaming transport linked up: (<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x00000274FBD93680>, _StreamingProtocolShim: <SelectConnection PROTOCOL transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x00000274FBD93680> params=<ConnectionParameters host=localhost port=5672 virtual_host=/ ssl=False>>).
+2025-12-30 23:33:10,657 [INFO] AMQPConnector - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x00000274FBD93680> params=<ConnectionParameters host=localhost port=5672 virtual_host=/ ssl=False>>
+2025-12-30 23:33:10,658 [INFO] AMQPConnectionWorkflow - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x00000274FBD93680> params=<ConnectionParameters host=localhost port=5672 virtual_host=/ ssl=False>>
+2025-12-30 23:33:10,658 [INFO] Connection workflow succeeded: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x00000274FBD93680> params=<ConnectionParameters host=localhost port=5672 virtual_host=/ ssl=False>>
+2025-12-30 23:33:10,659 [INFO] Created channel=1
+2025-12-30 23:33:28,382 [INFO] 🎉 Получено: UserCreated
+2025-12-30 23:34:44,391 [INFO] 🎉 Получено: VoteCreated
+2025-12-30 23:34:44,398 [INFO]    👤 5@5.com
+2025-12-30 23:34:44,398 [INFO]    📊 '1' (вопрос: 'фысвва')
+2025-12-30 23:34:44,399 [INFO]    🎯 Опрос: 'опрос для защиты'
+2025-12-30 23:34:44,425 [INFO]    ✅ Счетчик: 1
+2025-12-30 23:35:11,482 [INFO] 🎉 Получено: VoteCreated
+2025-12-30 23:35:11,486 [INFO]    👤 5@5.com
+2025-12-30 23:35:11,487 [INFO]    📊 '1' (вопрос: 'опрос')
+2025-12-30 23:35:11,487 [INFO]    🎯 Опрос: 'новый'
+2025-12-30 23:35:11,498 [INFO]    ✅ Счетчик: 2
+2025-12-30 23:35:41,240 [INFO] 🎉 Получено: VoteCreated
+2025-12-30 23:35:41,244 [INFO]    👤 2@2.com
+2025-12-30 23:35:41,245 [INFO]    📊 '1' (вопрос: 'опрос')
+2025-12-30 23:35:41,246 [INFO]    🎯 Опрос: 'новый'
+2025-12-30 23:35:41,255 [INFO]    ✅ Счетчик: 3
+2025-12-30 23:35:59,347 [INFO] 🎉 Получено: VoteCreated
+2025-12-30 23:35:59,350 [INFO]    👤 2@2.com
+2025-12-30 23:35:59,350 [INFO]    📊 '2' (вопрос: 'фысвва')
+2025-12-30 23:35:59,350 [INFO]    🎯 Опрос: 'опрос для защиты'
+2025-12-30 23:35:59,359 [INFO]    ✅ Счетчик: 1

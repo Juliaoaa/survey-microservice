@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚀 Survey Microservice</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .glass { backdrop-filter: blur(16px); background: rgba(255,255,255,0.1); }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .6; } }
+        .pulse { animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-900 via-purple-900 to-indigo-900 min-h-screen p-6 text-white">
+    <div id="root"></div>
+
+    <script type="text/babel">
+    const { useState, useEffect, useContext, createContext } = React;
+
+    const AUTH_API = 'http://localhost:8001';
+    const SURVEY_API = 'http://localhost:8002';
+
+    const AuthContext = createContext();
+
+    const AuthProvider = ({ children }) => {
+        const [token, setToken] = useState(localStorage.getItem('access_token') || '');
+        const [userEmail, setUserEmail] = useState(localStorage.getItem('user_email') || '');
+        const [isLoggedIn, setIsLoggedIn] = useState(false);
+        const [loading, setLoading] = useState(false); 
+
+        useEffect(() => {
+            if (token && userEmail) setIsLoggedIn(true);
+        }, [token, userEmail]);
+
+        const login = async (email, password) => {
+            const res = await fetch(`${AUTH_API}/auth/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+            if (!res.ok) {
+                const error = await res.json().catch(() => ({}));
+                throw new Error(error.detail || await res.text() || 'Ошибка входа');
+            }
+            const data = await res.json();
+            localStorage.setItem('access_token', data.access_token);
+            localStorage.setItem('user_email', email);
+            setToken(data.access_token);
+            setUserEmail(email);
+            setIsLoggedIn(true);
+        };
+
+        const register = async (email, password) => {
+            const res = await fetch(`${AUTH_API}/auth/register`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+            if (!res.ok) {
+                const error = await res.json().catch(() => ({}));
+                throw new Error(error.detail || await res.text() || 'Ошибка регистрации');
+            }
+            const data = await res.json();
+            localStorage.setItem('access_token', data.access_token);
+            localStorage.setItem('user_email', email);
+            setToken(data.access_token);
+            setUserEmail(email);
+            setIsLoggedIn(true);
+        };
+
+        const logout = () => {
+            localStorage.removeItem('access_token');
+            localStorage.removeItem('user_email');
+            setToken(''); setUserEmail(''); setIsLoggedIn(false);
+        };
+
+        return (
+            <AuthContext.Provider value={{ token, userEmail, isLoggedIn, login, register, logout }}>
+                {children}
+            </AuthContext.Provider>
+        );
+    };
+
+    const useApi = () => {
+        const { token } = useContext(AuthContext);
+        return {
+            async request(endpoint, options = {}) {
+                const config = {
+                    headers: { 
+                        'Content-Type': 'application/json', 
+                        ...(token && { Authorization: `Bearer ${token}` }) 
+                    },
+                    ...options
+                };
+                const res = await fetch(`${SURVEY_API}${endpoint}`, config);
+                if (!res.ok) {
+                    const error = await res.json().catch(() => ({}));
+                    throw new Error(error.detail || 'Ошибка сервера');
+                }
+                return res.json();
+            }
+        };
+    };
+
+    const AuthModal = ({ onClose }) => {
+        const [email, setEmail] = useState('test@mail.ru');
+        const [password, setPassword] = useState('123');
+        const [isLogin, setIsLogin] = useState(true);
+        const [error, setError] = useState('');
+        const { login, register } = useContext(AuthContext);
+
+        const handleSubmit = async () => {
+            try {
+                setError('');
+                if (isLogin) {
+                    await login(email, password);
+                } else {
+                    await register(email, password);
+                }
+                onClose();
+            } catch (e) {
+                setError(e.message);
+            }
+        };
+
+        return (
+            <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-6 z-50">
+                <div className="glass rounded-3xl p-8 max-w-md w-full">
+                    <h2 className="text-3xl font-bold mb-6 text-center">{isLogin ? '🔐 Вход' : '📝 Регистрация'}</h2>
+                    <div className="space-y-4">
+                        <input value={email} onChange={e => setEmail(e.target.value)} placeholder="Email" 
+                            className="w-full p-4 bg-white/20 rounded-2xl text-white placeholder-white/60 border border-white/30 focus:border-blue-400 focus:outline-none" />
+                        <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Пароль" 
+                            className="w-full p-4 bg-white/20 rounded-2xl text-white placeholder-white/60 border border-white/30 focus:border-blue-400 focus:outline-none" />
+                        {error && <div className="p-3 bg-red-500/20 border border-red-500/50 rounded-xl text-red-100">{error}</div>}
+                    </div>
+                    <div className="flex gap-3 mt-8">
+                        <button onClick={handleSubmit} className="flex-1 p-4 bg-blue-500/90 hover:bg-blue-600 text-white font-bold rounded-2xl transition-all shadow-lg">
+                            {isLogin ? 'Войти' : 'Зарегистрироваться'}
+                        </button>
+                        <button onClick={() => setIsLogin(!isLogin)} className="px-6 py-4 bg-gray-500/50 hover:bg-gray-600 text-white font-semibold rounded-2xl">
+                            {isLogin ? 'Регистрация' : 'Вход'}
+                        </button>
+                    </div>
+                    <button onClick={onClose} className="w-full mt-6 p-3 bg-gray-500/30 hover:bg-gray-600 text-white rounded-xl transition-all">
+                        ❌ Закрыть
+                    </button>
+                </div>
+            </div>
+        );
+    };
+
+    const CreateSurveyModal = ({ onClose }) => {
+    const [form, setForm] = useState({ 
+        title: '', 
+        questions: [{ text: '', options: [{text: ''}, {text: ''}] }] 
+    });
+    const api = useApi();
+
+    const addQuestion = () => {
+        setForm({
+            ...form,
+            questions: [...form.questions, { text: '', options: [{text: ''}, {text: ''}] }]
+        });
+    };
+
+    const addOption = (qIndex) => {
+        const questions = [...form.questions];
+        questions[qIndex].options.push({text: ''});
+        setForm({ ...form, questions });
+    };
+
+    const updateField = (qIndex, field, value) => {
+        const questions = [...form.questions];
+        questions[qIndex][field] = value;
+        setForm({ ...form, questions });
+    };
+
+    const updateOption = (qIndex, oIndex, value) => {
+        const questions = [...form.questions];
+        questions[qIndex].options[oIndex].text = value;
+        setForm({ ...form, questions });
+    };
+
+    const removeOption = (qIndex, oIndex) => {
+        const questions = [...form.questions];
+        if (questions[qIndex].options.length > 2) {
+            questions[qIndex].options.splice(oIndex, 1);
+            setForm({ ...form, questions });
+        }
+    };
+
+    const createSurvey = async () => {
+        const validData = {
+            title: form.title.trim(),
+            questions: form.questions.map(q => ({
+                text: q.text.trim(),
+                options: q.options.map(o => ({ text: o.text.trim() })).filter(o => o.text)
+            })).filter(q => q.text && q.options.length >= 2)
+        };
+
+        if (!validData.title || validData.questions.length === 0) {
+            return alert('❌ Заполните название и минимум 1 вопрос с 2 вариантами!');
+        }
+
+        try {
+            const response = await api.request('/surveys/', { 
+                method: 'POST', 
+                body: JSON.stringify(validData) 
+            });
+            alert(`✅ Опрос создан! ID: ${response.id}`);
+            onClose();
+            setTimeout(() => window.location.reload(), 1000);
+        } catch (e) {
+            alert(`❌ ${e.message}`);
+        }
+    };
+
+    return (
+        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-6 z-50">
+            <div className="glass rounded-3xl p-8 max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+                <h2 className="text-3xl font-bold mb-6 text-center">➕ Создать опрос</h2>
+                <input 
+                    value={form.title} 
+                    onChange={e => setForm({...form, title: e.target.value})} 
+                    placeholder="Название опроса" 
+                    className="w-full p-4 bg-white/20 rounded-2xl text-lg text-white placeholder-white/60 border border-white/30 focus:border-blue-400 mb-6 focus:outline-none" 
+                />
+                {form.questions.map((q, qIndex) => (
+                    <div key={qIndex} className="mb-8 p-6 bg-black/20 rounded-2xl">
+                        <input 
+                            value={q.text} 
+                            onChange={e => updateField(qIndex, 'text', e.target.value)} 
+                            placeholder={`Вопрос ${qIndex + 1}`} 
+                            className="w-full p-4 bg-white/30 rounded-xl text-white mb-4 text-lg focus:border-blue-400 focus:outline-none" 
+                        />
+                        <div className="space-y-2">
+                            {q.options.map((opt, oIndex) => (
+                                <div key={oIndex} className="flex gap-2 items-center">
+                                    <input 
+                                        value={opt.text} 
+                                        onChange={e => updateOption(qIndex, oIndex, e.target.value)} 
+                                        placeholder={`Вариант ${oIndex + 1}`} 
+                                        className="flex-1 p-3 bg-white/20 rounded-xl text-white border border-white/30 focus:border-blue-400 focus:outline-none" 
+                                    />
+                                    {}
+                                    {q.options.length > 2 && (
+                                        <button 
+                                            onClick={() => removeOption(qIndex, oIndex)}
+                                            className="w-10 h-10 bg-red-500/80 hover:bg-red-600 text-white rounded-xl flex items-center justify-center text-sm font-bold shadow-lg"
+                                            title="Удалить вариант"
+                                        >
+                                            🗑️
+                                        </button>
+                                    )}
+                                </div>
+                            ))}
+                        </div>
+                        {}
+                        <button 
+                            onClick={() => addOption(qIndex)}
+                            className="mt-4 w-full p-3 bg-green-500/80 hover:bg-green-600 text-white font-bold rounded-2xl transition-all shadow-lg flex items-center justify-center gap-2"
+                        >
+                            ➕ Добавить вариант ответа
+                        </button>
+                    </div>
+                ))}
+                <div className="flex gap-4 mb-6">
+                    <button onClick={addQuestion} className="px-8 py-4 bg-purple-500/80 hover:bg-purple-600 text-white font-bold rounded-2xl transition-all shadow-lg">
+                        ➕ Добавить вопрос
+                    </button>
+                    <button onClick={createSurvey} className="flex-1 py-4 bg-blue-500/90 hover:bg-blue-600 text-white font-bold rounded-2xl shadow-lg transition-all">
+                        ✅ Создать опрос!
+                    </button>
+                </div>
+                <button onClick={onClose} className="w-full p-4 bg-gray-500/30 hover:bg-gray-600 text-white font-bold rounded-2xl transition-all">
+                    ❌ Отмена
+                </button>
+            </div>
+        </div>
+    );
+};
+
+    const StatsModal = ({ survey, stats = [], onClose }) => {
+        if (!stats.length) return null;
+        
+        return (
+            <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-6 z-50">
+                <div className="glass rounded-3xl p-8 max-w-4xl w-full max-h-[90vh] overflow-hidden">
+                    <div className="flex justify-between items-center mb-8">
+                        <h2 className="text-3xl font-bold">📊 Статистика: {survey.title}</h2>
+                        <button onClick={onClose} className="text-3xl hover:text-red-400 transition-all">❌</button>
+                    </div>
+                    
+                    <div className="space-y-6 overflow-y-auto max-h-[70vh] pr-4">
+                        {survey.questions.map(question => (
+                            <div key={question.id} className="mb-8">
+                                <h3 className="text-2xl font-bold mb-6 text-white/90 border-b-2 border-blue-500/50 pb-3">
+                                    {question.text}
+                                </h3>
+                                {question.options.map(option => {
+                                    const stat = stats.find(s => s.option_id === option.id);
+                                    return (
+                                        <div key={option.id} className="mb-6 p-6 bg-gradient-to-r from-blue-500/20 to-purple-500/20 rounded-3xl border-2 border-white/20">
+                                            <div className="flex justify-between items-center mb-4">
+                                                <span className="text-xl font-bold text-white">{option.text}</span>
+                                                <span className="text-3xl font-black bg-green-500/90 text-white px-6 py-3 rounded-2xl shadow-2xl">
+                                                    {stat?.user_count || 0} голосов
+                                                </span>
+                                            </div>
+                                            
+                                            {stat?.users?.length > 0 ? (
+                                                <div className="space-y-2">
+                                                    <div className="font-semibold text-white/90 mb-3 flex items-center">
+                                                        👥 Проголосовавшие ({stat.users.length}):
+                                                    </div>
+                                                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 max-h-48 overflow-y-auto pr-2">
+                                                        {stat.users.map((user, i) => (
+                                                            <div 
+                                                                key={i} 
+                                                                className="bg-white/10 hover:bg-white/20 text-xs p-3 rounded-xl border border-white/30 truncate transition-all hover:scale-105"
+                                                                title={user}
+                                                            >
+                                                                {user}
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            ) : (
+                                                <div className="text-center py-8 text-gray-400 text-lg">
+                                                    👻 Никто не голосовал
+                                                </div>
+                                            )}
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </div>
+        );
+    };
+
+    const SurveyCard = ({ survey, onVote, stats = [], setShowStats, onLoadStats }) => {
+        const { userEmail } = useContext(AuthContext);
+
+        const handleOptionClick = (questionId, optionId) => {
+            onVote(survey.id, { 
+                question_id: questionId, 
+                option_id: optionId,
+                user_id: userEmail || 'anonymous_user'
+            });
+        };
+
+        const handleDelete = async () => {
+            if (!confirm(`Удалить опрос "${survey.title}"?`)) return;
+            try {
+                await fetch(`${SURVEY_API}/surveys/${survey.id}`, { 
+                    method: 'DELETE',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                alert('✅ Опрос удалён!');
+                window.location.reload();
+            } catch (e) {
+                alert('❌ Ошибка удаления');
+            }
+        };
+
+        const handleStats = () => {
+            onLoadStats();
+            setShowStats(true);
+        };
+
+        return (
+            <div className="glass bg-white/10 rounded-3xl p-8 shadow-2xl border border-white/20 hover:scale-[1.02] transition-all duration-300 relative">
+                <div className="flex justify-between items-start mb-6">
+                    <h2 className="text-2xl font-bold bg-gradient-to-r from-white to-blue-200 bg-clip-text text-transparent">
+                        {survey.title}
+                    </h2>
+                    <div className="flex gap-2">
+                        <button 
+                            onClick={handleStats}
+                            className="px-4 py-2 bg-blue-500/80 hover:bg-blue-600 text-white rounded-xl text-sm font-medium transition-all shadow-lg"
+                            title="📊 Показать кто голосовал"
+                        >
+                            📊
+                        </button>
+                        <button 
+                            onClick={handleDelete}
+                            className="px-4 py-2 bg-red-500/80 hover:bg-red-600 text-white rounded-xl text-sm font-medium transition-all shadow-lg"
+                            title="🗑️ Удалить опрос"
+                        >
+                            🗑️
+                        </button>
+                    </div>
+                </div>
+
+                {survey.questions.map(question => (
+                    <div key={question.id} className="mb-8">
+                        <h3 className="text-xl font-semibold mb-6 text-white/90 border-b border-white/20 pb-2">
+                            {question.text}
+                        </h3>
+                        <div className="space-y-3">
+                            {question.options.map(option => {
+                                const stat = stats.find(s => s.option_id === option.id);
+                                return (
+                                    <div 
+                                        key={option.id}
+                                        onClick={() => handleOptionClick(question.id, option.id)}
+                                        className="flex items-center justify-between p-5 rounded-2xl cursor-pointer transition-all hover:bg-white/20 border border-white/10 hover:border-white/30 hover:shadow-xl"
+                                    >
+                                        <div className="flex items-center space-x-4">
+                                            <div className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-sm font-bold">
+                                                •
+                                            </div>
+                                            <span className="text-lg font-medium">{option.text}</span>
+                                        </div>
+                                        <div className="text-right text-sm opacity-80">
+                                            {stat ? (
+                                                <div>
+                                                    <div className="font-bold text-lg">{stat.user_count}</div>
+                                                    <div className="text-xs opacity-70">голосов</div>
+                                                </div>
+                                            ) : (
+                                                <span className="opacity-50">0</span>
+                                            )}
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
+                ))}
+            </div>
+        );
+    };
+
+    const App = () => {
+        const [surveys, setSurveys] = useState([]);
+        const [loading, setLoading] = useState(false); 
+        const [showAuth, setShowAuth] = useState(false);
+        const [showCreate, setShowCreate] = useState(false);
+        const [statsCache, setStatsCache] = useState({});
+        const [showStats, setShowStats] = useState(false);
+        const [statsSurvey, setStatsSurvey] = useState(null);
+        const { isLoggedIn, logout, userEmail } = useContext(AuthContext);
+        const api = useApi();
+
+        const loadStats = async (surveyId) => {
+            try {
+                const stats = await api.request(`/surveys/${surveyId}/stats`);
+                setStatsCache(prev => ({ ...prev, [surveyId]: stats }));
+                console.log(`📊 Stats loaded for ${surveyId}:`, stats);
+            } catch (e) {
+                console.error('Stats error:', e);
+            }
+        };
+
+        const loadSurveys = async () => {
+            setLoading(true);
+            console.log('🔄 Загружаем опросы...');
+            try {
+                const data = await api.request('/surveys/');
+                console.log('✅ Опросы:', data);
+                setSurveys(data.filter(s => s.is_active));
+                data.filter(s => s.is_active).forEach(survey => loadStats(survey.id));
+            } catch (e) {
+                console.error('❌ ОШИБКА:', e);
+                setSurveys([]); 
+            }
+            setLoading(false);
+        };
+
+        const handleVote = async (surveyId, voteData) => {
+            try {
+                const result = await api.request(`/surveys/${surveyId}/vote`, {
+                    method: 'POST',
+                    body: JSON.stringify(voteData)
+                });
+                alert(`✅ Голос принят! ID: ${result.vote_id}`);
+                loadStats(surveyId);
+            } catch (e) {
+                alert(`❌ ${e.message}`);
+            }
+        };
+
+        useEffect(() => {
+            if (isLoggedIn) {
+                console.log('👤 Логин OK, грузим опросы');
+                loadSurveys();
+            }
+        }, [isLoggedIn]);
+
+        if (loading) {
+            return (
+                <div className="flex items-center justify-center min-h-screen">
+                    <div className="text-4xl pulse">⏳ Загрузка опросов...</div>
+                </div>
+            );
+        }
+
+        return (
+            <div className="max-w-7xl mx-auto space-y-8">
+                <div className="glass rounded-3xl p-8 text-center">
+                    <h1 className="text-5xl font-black bg-gradient-to-r from-yellow-400 via-pink-500 to-blue-500 bg-clip-text text-transparent mb-4">
+                        🎯 Микросервис опросов
+                    </h1>
+                    <p className="text-xl opacity-90 mb-6">Создайте свой опрос и получите ответы!</p>
+                    <div className="flex justify-center items-center gap-6 text-lg">
+                        {isLoggedIn ? (
+                            <>
+                                <span>👋 Добро пожаловать, {userEmail}!</span>
+                                <button onClick={logout} className="px-8 py-3 bg-red-500/90 hover:bg-red-600 text-white font-bold rounded-2xl shadow-lg hover:shadow-xl transition-all">
+                                    🚪 Выйти
+                                </button>
+                            </>
+                        ) : (
+                            <button onClick={() => setShowAuth(true)} className="px-8 py-3 bg-green-500/90 hover:bg-green-600 text-white font-bold rounded-2xl shadow-lg hover:shadow-xl transition-all">
+                                🔐 Войти / Регистрация
+                            </button>
+                        )}
+                    </div>
+                </div>
+
+                {isLoggedIn && (
+                    <>
+                        <button onClick={() => setShowCreate(true)} className="glass w-full max-w-2xl mx-auto block p-8 rounded-3xl text-2xl font-bold border-2 border-dashed border-white/30 hover:border-white/60 transition-all hover:scale-105 shadow-2xl">
+                            ➕ Создать новый опрос
+                        </button>
+
+                        {surveys.length === 0 ? (
+                            <div className="text-center py-20 text-2xl opacity-70">
+                                📭 Нет опросов. Создай первый!
+                            </div>
+                        ) : (
+                            <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-8">
+                                {surveys.map(survey => (
+                                    <SurveyCard 
+                                        key={survey.id} 
+                                        survey={survey} 
+                                        onVote={handleVote} 
+                                        stats={statsCache[survey.id] || []}
+                                        setShowStats={() => { setStatsSurvey(survey); setShowStats(true); }}
+                                        onLoadStats={() => loadStats(survey.id)}
+                                    />
+                                ))}
+                            </div>
+                        )}
+                    </>
+                )}
+
+                {showAuth && <AuthModal onClose={() => setShowAuth(false)} />}
+                {showCreate && <CreateSurveyModal onClose={() => setShowCreate(false)} />}
+                {showStats && statsSurvey && (
+                    <StatsModal 
+                        survey={statsSurvey} 
+                        stats={statsCache[statsSurvey.id] || []}
+                        onClose={() => setShowStats(false)}
+                    />
+                )}
+            </div>
+        );
+    };
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<AuthProvider><App /></AuthProvider>);
+    </script>
+</body>
+</html>
